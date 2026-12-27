@@ -70,7 +70,10 @@ class ImageGallerySaverPlugin : FlutterPlugin, MethodCallHandler {
     }
 
     private fun generateUri(extension: String = "", name: String? = null): Uri? {
-        var fileName = name ?: System.currentTimeMillis().toString()
+        // A plain name only: no folders or "..", so the file stays in the gallery folder.
+        var fileName = name?.substringAfterLast('/')?.substringAfterLast('\\')
+            ?.trimStart('.')?.takeIf { it.isNotBlank() }
+            ?: System.currentTimeMillis().toString()
         val mimeType = getMIMEType(extension)
         val isVideo = mimeType?.startsWith("video")==true
 
